@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildMonthlyProjections,
+  getCurrentMonthTransactions,
+  summarizeTransactions,
+} from "@/lib/finance";
+import type { Transaction } from "@/lib/types";
+
+const baseTransaction = {
+  id: "transaction-id",
+  user_id: "user-id",
+  notes: null,
+  created_at: "2026-06-01T00:00:00Z",
+  updated_at: "2026-06-01T00:00:00Z",
+};
+
+function makeTransaction(
+  overrides: Partial<Transaction> & Pick<Transaction, "type" | "amount">,
+): Transaction {
+  return {
+    ...baseTransaction,
+    description: "Transaction",
+    category: "Category",
+    transaction_date: "2026-06-01",
+    recurring: false,
+    ...overrides,
+  };
+}
+
+describe("finance calculations", () => {
+  it("summarizes income and expenses independently", () => {
+    const transactions = [
+      makeTransaction({ type: "income", amount: 5000 }),
+      makeTransaction({ type: "expense", amount: 1300 }),
+      makeTransaction({ type: "expense", amount: 200 }),
+    ];
+
+    expect(summarizeTransactions(transactions)).toEqual({
+      income: 5000,
+      expenses: 1500,
+    });
+  });
+
+  it("builds future projections with recurring transactions", () => {
+    const transactions = [
+      makeTransaction({
+        type: "income",
+        amount: 6000,
+        transaction_date: "2026-06-05",
+        recurring: true,
+      }),
+      makeTransaction({
+        type: "expense",
+        amount: 2500,
+        transaction_date: "2026-06-10",
+        recurring: true,
+      }),
+      makeTransaction({
+        type: "expense",
+        amount: 700,
+        transaction_date: "2026-07-10",
+        recurring: false,
+      }),
+    ];
+
+    const projections = buildMonthlyProjections(
+      transactions,
+      3,
+      new Date("2026-06-26T12:00:00Z"),
+    );
+
+    expect(projections).toMatchObject([
+      {
+        key: "2026-06",
+        income: 6000,
+        expenses: 2500,
+        balance: 3500,
+        projectedBalance: 3500,
+      },
+      {
+        key: "2026-07",
+        income: 6000,
+        expenses: 3200,
+        balance: 2800,
+        projectedBalance: 6300,
+      },
+      {
+        key: "2026-08",
+        income: 6000,
+        expenses: 2500,
+        balance: 3500,
+        projectedBalance: 9800,
+      },
+    ]);
+  });
+
+  it("filters current month transactions", () => {
+    const transactions = [
+      makeTransaction({
+        type: "income",
+        amount: 100,
+        transaction_date: "2026-06-01",
+      }),
+      makeTransaction({
+        type: "expense",
+        amount: 100,
+        transaction_date: "2026-07-01",
+      }),
+    ];
+
+    expect(
+      getCurrentMonthTransactions(
+        transactions,
+        new Date("2026-06-26T12:00:00Z"),
+      ),
+    ).toHaveLength(1);
+  });
+});
