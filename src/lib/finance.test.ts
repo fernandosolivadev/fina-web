@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildTransactionLedger,
   buildMonthlyProjections,
   getCurrentMonthTransactions,
   summarizeTransactions,
@@ -114,5 +115,46 @@ describe("finance calculations", () => {
         new Date("2026-06-26T12:00:00Z"),
       ),
     ).toHaveLength(1);
+  });
+
+  it("adds running balance to transaction ledger entries", () => {
+    const transactions = [
+      makeTransaction({
+        id: "new-expense",
+        type: "expense",
+        amount: 50,
+        transaction_date: "2026-06-03",
+        created_at: "2026-06-03T10:00:00Z",
+      }),
+      makeTransaction({
+        id: "old-income",
+        type: "income",
+        amount: 1000,
+        transaction_date: "2026-06-01",
+        created_at: "2026-06-01T10:00:00Z",
+      }),
+      makeTransaction({
+        id: "middle-expense",
+        type: "expense",
+        amount: 200,
+        transaction_date: "2026-06-02",
+        created_at: "2026-06-02T10:00:00Z",
+      }),
+    ];
+
+    expect(buildTransactionLedger(transactions)).toMatchObject([
+      {
+        id: "new-expense",
+        runningBalance: 750,
+      },
+      {
+        id: "middle-expense",
+        runningBalance: 800,
+      },
+      {
+        id: "old-income",
+        runningBalance: 1000,
+      },
+    ]);
   });
 });

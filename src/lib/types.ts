@@ -32,3 +32,7 @@ export type ProjectionMonth = {
   balance: number;
   projectedBalance: number;
 };
+
+export type TransactionLedgerEntry = Transaction & {
+  runningBalance: number;
+};

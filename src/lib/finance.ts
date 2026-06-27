@@ -1,4 +1,8 @@
-import type { ProjectionMonth, Transaction } from "@/lib/types";
+import type {
+  ProjectionMonth,
+  Transaction,
+  TransactionLedgerEntry,
+} from "@/lib/types";
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -105,4 +109,44 @@ export function getCurrentMonthTransactions(
   return transactions.filter((transaction) => {
     return transaction.transaction_date.slice(0, 7) === currentMonthKey;
   });
+}
+
+export function buildTransactionLedger(
+  transactions: Transaction[],
+): TransactionLedgerEntry[] {
+  const chronologicalTransactions = [...transactions].sort(compareTransactions);
+  let runningBalance = 0;
+
+  const entries = chronologicalTransactions.map((transaction) => {
+    if (transaction.type === "income") {
+      runningBalance += Number(transaction.amount);
+    } else {
+      runningBalance -= Number(transaction.amount);
+    }
+
+    return {
+      ...transaction,
+      runningBalance,
+    };
+  });
+
+  return entries.sort((first, second) => compareTransactions(second, first));
+}
+
+function compareTransactions(first: Transaction, second: Transaction) {
+  const dateComparison = first.transaction_date.localeCompare(
+    second.transaction_date,
+  );
+
+  if (dateComparison !== 0) {
+    return dateComparison;
+  }
+
+  const createdAtComparison = first.created_at.localeCompare(second.created_at);
+
+  if (createdAtComparison !== 0) {
+    return createdAtComparison;
+  }
+
+  return first.id.localeCompare(second.id);
 }

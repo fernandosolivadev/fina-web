@@ -5,9 +5,14 @@ import { createTransactionAction } from "@/app/actions";
 import { getCategories } from "@/lib/categories";
 import type { TransactionType } from "@/lib/types";
 
-export function TransactionForm() {
+type TransactionFormProps = {
+  initialDate?: string;
+};
+
+export function TransactionForm({ initialDate }: TransactionFormProps) {
   const [type, setType] = useState<TransactionType>("expense");
   const categories = useMemo(() => getCategories(type), [type]);
+  const transactionDate = initialDate ?? getToday();
 
   return (
     <form action={createTransactionAction} className="space-y-4">
@@ -63,7 +68,7 @@ export function TransactionForm() {
             className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
             name="transactionDate"
             type="date"
-            defaultValue={getToday()}
+            defaultValue={transactionDate}
             required
           />
         </label>

@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { CalendarDays, LogOut, Plus } from "lucide-react";
-import { deleteTransactionAction, signOutAction } from "@/app/actions";
+import { signOutAction } from "@/app/actions";
+import { TransactionList } from "@/components/transaction-list";
 import { TransactionForm } from "@/components/transaction-form";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
+  buildTransactionLedger,
   buildMonthlyProjections,
   formatCurrency,
   getCurrentMonthTransactions,
@@ -50,22 +52,6 @@ function getProjectionBadgeClass(balance: number) {
   return "rounded-full bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-700";
 }
 
-function getTransactionAmountClass(transaction: Transaction) {
-  if (transaction.type === "income") {
-    return "font-bold text-teal-700";
-  }
-
-  return "font-bold text-rose-600";
-}
-
-function getTransactionAmountPrefix(transaction: Transaction) {
-  if (transaction.type === "income") {
-    return "+";
-  }
-
-  return "-";
-}
-
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   if (!isSupabaseConfigured()) {
     redirect("/login");
@@ -96,6 +82,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const currentSummary = summarizeTransactions(currentMonthTransactions);
   const currentBalance = currentSummary.income - currentSummary.expenses;
   const projections = buildMonthlyProjections(transactions);
+  const transactionLedger = buildTransactionLedger(transactions);
   const params = await searchParams;
   const statusMessage = getStatusMessage(params);
 
@@ -207,51 +194,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
             <section className="rounded-lg bg-white p-4 shadow-soft">
               <h2 className="text-lg font-bold text-ink">Últimas transações</h2>
-              <div className="mt-4 space-y-3">
-                {transactions.length === 0 && (
-                  <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">
-                    Nenhuma transação registrada ainda.
-                  </p>
-                )}
-
-                {transactions.slice(0, 12).map((transaction) => (
-                  <article
-                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 p-3"
-                    key={transaction.id}
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-ink">
-                        {transaction.description}
-                      </p>
-                      <p className="text-sm text-slate-500">
-                        {transaction.category} ·{" "}
-                        {new Date(transaction.transaction_date).toLocaleDateString(
-                          "pt-BR",
-                          { timeZone: "UTC" },
-                        )}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <p className={getTransactionAmountClass(transaction)}>
-                        {getTransactionAmountPrefix(transaction)}
-                        {formatCurrency(Number(transaction.amount))}
-                      </p>
-                      <form action={deleteTransactionAction}>
-                        <input
-                          name="transactionId"
-                          type="hidden"
-                          value={transaction.id}
-                        />
-                        <button
-                          className="rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100"
-                          type="submit"
-                        >
-                          Remover
-                        </button>
-                      </form>
-                    </div>
-                  </article>
-                ))}
+              <div className="mt-4">
+                <TransactionList transactions={transactionLedger} />
               </div>
             </section>
           </div>
