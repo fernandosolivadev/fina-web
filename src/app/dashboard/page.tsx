@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AppNavigation } from "@/components/app-navigation";
 import { DashboardExperience } from "@/components/dashboard-experience";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
@@ -76,14 +77,17 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const statusMessage = getStatusMessage(params);
 
   return (
-    <DashboardExperience
-      currentBalance={totalBalance}
-      currentIncome={currentSummary.income}
-      currentExpenses={currentSummary.expenses}
-      currentResult={currentBalance}
-      transactionTypeSummary={transactionTypeSummary}
-      transactionLedger={transactionLedger}
-      statusMessage={statusMessage}
-    />
+    <>
+      <DashboardExperience
+        currentBalance={totalBalance}
+        currentIncome={currentSummary.income}
+        currentExpenses={currentSummary.expenses}
+        currentResult={currentBalance}
+        transactionTypeSummary={transactionTypeSummary}
+        transactionLedger={transactionLedger}
+        statusMessage={statusMessage}
+      />
+      <AppNavigation />
+    </>
   );
 }

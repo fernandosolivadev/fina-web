@@ -3,18 +3,13 @@
 import {
   ArrowDownRight,
   ArrowUpRight,
-  BarChart3,
   CalendarDays,
-  Home,
-  ListChecks,
-  LogOut,
   Plus,
   TrendingUp,
   Wallet,
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { signOutAction } from "@/app/actions";
 import { TransactionForm } from "@/components/transaction-form";
 import { TransactionList } from "@/components/transaction-list";
 import {
@@ -250,7 +245,6 @@ export function DashboardExperience({
       >
         <Plus size={28} />
       </button>
-      <BottomNavigation />
     </>
   );
 }
@@ -381,51 +375,5 @@ function TransactionTypeDonut({
         strokeWidth="18"
       />
     </svg>
-  );
-}
-
-function BottomNavigation() {
-  return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-100 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-14px_32px_rgba(15,23,42,0.08)] backdrop-blur"
-      aria-label="Navegação inferior"
-    >
-      <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
-        <BottomNavigationLink href="#summary" icon={<Home size={19} />} label="Resumo" />
-        <BottomNavigationLink href="#chart" icon={<BarChart3 size={19} />} label="Gráfico" />
-        <BottomNavigationLink
-          href="#transactions"
-          icon={<ListChecks size={19} />}
-          label="Lista"
-        />
-        <form action={signOutAction}>
-          <button
-            className="flex h-12 w-full flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-ink active:scale-95"
-            type="submit"
-          >
-            <LogOut size={19} />
-            <span>Sair</span>
-          </button>
-        </form>
-      </div>
-    </nav>
-  );
-}
-
-type BottomNavigationLinkProps = {
-  href: string;
-  icon: React.ReactNode;
-  label: string;
-};
-
-function BottomNavigationLink({ href, icon, label }: BottomNavigationLinkProps) {
-  return (
-    <a
-      className="flex h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-ink active:scale-95"
-      href={href}
-    >
-      {icon}
-      <span>{label}</span>
-    </a>
   );
 }

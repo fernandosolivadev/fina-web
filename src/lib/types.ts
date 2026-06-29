@@ -49,3 +49,9 @@ export type TransactionTypeSummary = {
   amount: number;
   percentage: number;
 };
+
+export type TransactionFilterCriteria = {
+  monthKey: string;
+  rangeDays: string;
+  type: TransactionType | "all";
+};

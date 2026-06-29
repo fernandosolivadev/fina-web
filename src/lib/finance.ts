@@ -2,6 +2,7 @@ import type {
   CategorySummary,
   ProjectionMonth,
   Transaction,
+  TransactionFilterCriteria,
   TransactionLedgerEntry,
   TransactionType,
   TransactionTypeSummary,
@@ -151,6 +152,42 @@ export function filterUpcomingTransactions(
       return transactionDate >= startDate && transactionDate <= endDate;
     })
     .sort(compareTransactions);
+}
+
+export function filterTransactions(
+  transactions: TransactionLedgerEntry[],
+  criteria: TransactionFilterCriteria,
+  from = new Date(),
+) {
+  const rangeDays = Number(criteria.rangeDays);
+  const hasRange = Number.isFinite(rangeDays);
+  const endDate = toDateOnly(from);
+  const startDate = new Date(endDate);
+
+  if (hasRange) {
+    startDate.setDate(endDate.getDate() - rangeDays);
+  }
+
+  return transactions.filter((transaction) => {
+    if (criteria.type !== "all" && transaction.type !== criteria.type) {
+      return false;
+    }
+
+    if (
+      criteria.monthKey !== "all" &&
+      transaction.transaction_date.slice(0, 7) !== criteria.monthKey
+    ) {
+      return false;
+    }
+
+    if (!hasRange) {
+      return true;
+    }
+
+    const transactionDate = parseDateOnly(transaction.transaction_date);
+
+    return transactionDate >= startDate && transactionDate <= endDate;
+  });
 }
 
 export function buildMonthlyProjections(

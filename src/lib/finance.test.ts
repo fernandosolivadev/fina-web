@@ -4,6 +4,7 @@ import {
   buildTransactionLedger,
   buildMonthlyProjections,
   buildTransactionTypeSummary,
+  filterTransactions,
   filterUpcomingTransactions,
   getCashflowRatio,
   getCurrentMonthTransactions,
@@ -242,5 +243,46 @@ describe("finance calculations", () => {
         new Date("2026-06-28T12:00:00Z"),
       ).map((transaction) => transaction.id),
     ).toEqual(["inside"]);
+  });
+
+  it("filters transactions by month, range, and type", () => {
+    const transactions = buildTransactionLedger([
+      makeTransaction({
+        id: "matching",
+        type: "expense",
+        amount: 100,
+        transaction_date: "2026-06-25",
+      }),
+      makeTransaction({
+        id: "wrong-type",
+        type: "income",
+        amount: 100,
+        transaction_date: "2026-06-25",
+      }),
+      makeTransaction({
+        id: "wrong-month",
+        type: "expense",
+        amount: 100,
+        transaction_date: "2026-05-25",
+      }),
+      makeTransaction({
+        id: "too-old",
+        type: "expense",
+        amount: 100,
+        transaction_date: "2026-06-01",
+      }),
+    ]);
+
+    expect(
+      filterTransactions(
+        transactions,
+        {
+          monthKey: "2026-06",
+          rangeDays: "7",
+          type: "expense",
+        },
+        new Date("2026-06-28T12:00:00Z"),
+      ).map((transaction) => transaction.id),
+    ).toEqual(["matching"]);
   });
 });
