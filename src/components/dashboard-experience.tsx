@@ -3,7 +3,10 @@
 import {
   ArrowDownRight,
   ArrowUpRight,
+  BarChart3,
   CalendarDays,
+  Home,
+  ListChecks,
   LogOut,
   Plus,
   TrendingUp,
@@ -69,33 +72,11 @@ export function DashboardExperience({
 
   return (
     <>
-      <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-10 sm:px-6 lg:px-8">
-        <header className="sticky top-0 z-20 -mx-4 border-b border-white/80 bg-paper/95 px-4 py-3 shadow-sm backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-32 sm:px-6 lg:px-8">
+        <header className="-mx-4 border-b border-slate-100 bg-white px-4 py-3 shadow-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold text-ink">Fina</h1>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-white shadow-soft transition hover:-translate-y-0.5 active:scale-95"
-                type="button"
-                onClick={openModal}
-              >
-                <Plus size={18} />
-                Nova
-              </button>
-
-              <form action={signOutAction}>
-                <button
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 active:scale-95"
-                  type="submit"
-                  aria-label="Sair"
-                  title="Sair"
-                >
-                  <LogOut size={19} />
-                </button>
-              </form>
             </div>
           </div>
         </header>
@@ -107,18 +88,21 @@ export function DashboardExperience({
             </div>
           )}
 
-          <section className="animate-fade-in overflow-hidden rounded-lg bg-ink text-white shadow-soft">
-            <div className="bg-[radial-gradient(circle_at_top_right,rgba(45,212,191,0.28),transparent_22rem)] p-5 sm:p-6">
+          <section
+            className="animate-fade-in overflow-hidden rounded-lg bg-white shadow-soft"
+            id="summary"
+          >
+            <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium text-slate-300">
+                  <p className="text-sm font-medium text-slate-500">
                     Saldo atual
                   </p>
-                  <p className="mt-2 text-4xl font-bold sm:text-5xl">
+                  <p className="mt-2 text-4xl font-bold text-ink sm:text-5xl">
                     {formatCurrency(currentBalance)}
                   </p>
                 </div>
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/10 text-mint">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
                   <Wallet size={24} />
                 </div>
               </div>
@@ -147,7 +131,10 @@ export function DashboardExperience({
           </section>
 
           <section className="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <div className="animate-fade-in rounded-lg bg-white p-5 shadow-soft">
+            <div
+              className="animate-fade-in rounded-lg bg-white p-5 shadow-soft"
+              id="chart"
+            >
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm text-slate-500">Distribuição</p>
@@ -157,17 +144,12 @@ export function DashboardExperience({
               </div>
 
               <div className="mt-6 flex flex-col items-center gap-5">
-                <div
-                  className="relative grid h-48 w-48 place-items-center rounded-full"
-                  style={{
-                    background: `conic-gradient(#14b8a6 0 ${incomePercentage}%, #fb7185 ${incomePercentage}% ${
-                      incomePercentage + expensePercentage
-                    }%, #e2e8f0 ${
-                      incomePercentage + expensePercentage
-                    }% 100%)`,
-                  }}
-                >
-                  <div className="grid h-32 w-32 place-items-center rounded-full bg-white text-center shadow-inner">
+                <div className="relative grid h-48 w-48 place-items-center">
+                  <TransactionTypeDonut
+                    incomePercentage={incomePercentage}
+                    expensePercentage={expensePercentage}
+                  />
+                  <div className="absolute grid h-32 w-32 place-items-center rounded-full bg-white text-center shadow-inner">
                     <div>
                       <p className="text-xs font-semibold uppercase text-slate-400">
                         Saldo
@@ -187,7 +169,10 @@ export function DashboardExperience({
               </div>
             </div>
 
-            <section className="animate-fade-in rounded-lg bg-white p-4 shadow-soft">
+            <section
+              className="animate-fade-in rounded-lg bg-white p-4 shadow-soft"
+              id="transactions"
+            >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-sm text-slate-500">Agenda financeira</p>
@@ -225,7 +210,7 @@ export function DashboardExperience({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-end bg-slate-400/30 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-transaction-title"
@@ -256,6 +241,16 @@ export function DashboardExperience({
           </div>
         </div>
       )}
+      <button
+        className="fixed bottom-24 right-5 z-40 inline-flex h-16 w-16 items-center justify-center rounded-full bg-teal-600 text-white shadow-soft transition hover:-translate-y-0.5 active:scale-95 lg:bottom-8"
+        type="button"
+        aria-label="Adicionar transação"
+        title="Adicionar transação"
+        onClick={openModal}
+      >
+        <Plus size={28} />
+      </button>
+      <BottomNavigation />
     </>
   );
 }
@@ -269,14 +264,14 @@ type MetricPillProps = {
 
 function MetricPill({ icon, label, value, tone }: MetricPillProps) {
   return (
-    <div className="min-w-0 rounded-lg bg-white/10 p-2 transition duration-200 hover:bg-white/15 sm:p-3">
+    <div className="min-w-0 rounded-lg bg-slate-50 p-2 transition duration-200 hover:bg-slate-100 sm:p-3">
       <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         <span className={getMetricIconClass(tone)}>{icon}</span>
-        <p className="truncate text-[11px] font-medium text-slate-300 sm:text-xs">
+        <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
           {label}
         </p>
       </div>
-      <p className="mt-2 truncate text-sm font-bold leading-tight sm:text-lg">
+      <p className="mt-2 truncate text-sm font-bold leading-tight text-ink sm:text-lg">
         {value}
       </p>
     </div>
@@ -332,4 +327,105 @@ function getPeriodButtonClass(active: boolean) {
   }
 
   return "h-9 rounded-md px-3 text-sm font-semibold text-slate-500 transition hover:bg-white/70 hover:text-ink";
+}
+
+type TransactionTypeDonutProps = {
+  incomePercentage: number;
+  expensePercentage: number;
+};
+
+function TransactionTypeDonut({
+  incomePercentage,
+  expensePercentage,
+}: TransactionTypeDonutProps) {
+  const radius = 78;
+  const circumference = 2 * Math.PI * radius;
+  const incomeLength = (incomePercentage / 100) * circumference;
+  const expenseLength = (expensePercentage / 100) * circumference;
+  const expenseOffset = circumference - incomeLength;
+
+  return (
+    <svg
+      className="h-48 w-48 -rotate-90"
+      viewBox="0 0 192 192"
+      aria-label="Percentual por tipo de transação"
+      role="img"
+    >
+      <circle
+        cx="96"
+        cy="96"
+        fill="none"
+        r={radius}
+        stroke="#e2e8f0"
+        strokeWidth="18"
+      />
+      <circle
+        cx="96"
+        cy="96"
+        fill="none"
+        r={radius}
+        stroke="#14b8a6"
+        strokeDasharray={`${incomeLength} ${circumference - incomeLength}`}
+        strokeLinecap="round"
+        strokeWidth="18"
+      />
+      <circle
+        cx="96"
+        cy="96"
+        fill="none"
+        r={radius}
+        stroke="#fb7185"
+        strokeDasharray={`${expenseLength} ${circumference - expenseLength}`}
+        strokeDashoffset={expenseOffset}
+        strokeLinecap="round"
+        strokeWidth="18"
+      />
+    </svg>
+  );
+}
+
+function BottomNavigation() {
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-100 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-14px_32px_rgba(15,23,42,0.08)] backdrop-blur"
+      aria-label="Navegação inferior"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
+        <BottomNavigationLink href="#summary" icon={<Home size={19} />} label="Resumo" />
+        <BottomNavigationLink href="#chart" icon={<BarChart3 size={19} />} label="Gráfico" />
+        <BottomNavigationLink
+          href="#transactions"
+          icon={<ListChecks size={19} />}
+          label="Lista"
+        />
+        <form action={signOutAction}>
+          <button
+            className="flex h-12 w-full flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-ink active:scale-95"
+            type="submit"
+          >
+            <LogOut size={19} />
+            <span>Sair</span>
+          </button>
+        </form>
+      </div>
+    </nav>
+  );
+}
+
+type BottomNavigationLinkProps = {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+};
+
+function BottomNavigationLink({ href, icon, label }: BottomNavigationLinkProps) {
+  return (
+    <a
+      className="flex h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-ink active:scale-95"
+      href={href}
+    >
+      {icon}
+      <span>{label}</span>
+    </a>
+  );
 }

@@ -87,7 +87,7 @@ export function AuthForm({ disabled = false }: AuthFormProps) {
         )}
 
         <button
-          className="h-12 w-full rounded-lg bg-ink px-4 font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
+          className="h-12 w-full rounded-lg bg-teal-600 px-4 font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
           type="submit"
           disabled={pending || disabled}
         >

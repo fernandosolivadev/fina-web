@@ -68,7 +68,7 @@ export function TransactionList({
 
       {selectedDate && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-end bg-slate-400/30 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="transaction-modal-title"
