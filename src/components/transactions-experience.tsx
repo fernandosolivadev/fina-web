@@ -64,16 +64,16 @@ export function TransactionsExperience({
 
         <div className="mt-4 space-y-5">
           <section className="animate-fade-in rounded-lg bg-white p-4 shadow-soft">
-            <div className="mb-4 flex items-center gap-2">
-              <Filter size={18} className="text-teal-700" />
-              <h2 className="text-lg font-bold text-ink">Filtros</h2>
-            </div>
+            <div className="flex items-center gap-3 overflow-x-auto pb-1">
+              <div className="flex shrink-0 items-center gap-2">
+                <Filter size={18} className="text-teal-700" />
+                <h2 className="text-base font-bold text-ink">Filtros</h2>
+              </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Mês</span>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
                 <select
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                  className="h-10 w-32 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                  aria-label="Filtrar por mês"
                   value={selectedMonth}
                   onChange={(event) => setSelectedMonth(event.target.value)}
                 >
@@ -84,14 +84,10 @@ export function TransactionsExperience({
                     </option>
                   ))}
                 </select>
-              </label>
 
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-700">
-                  Período
-                </span>
                 <select
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                  className="h-10 w-32 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                  aria-label="Filtrar por período"
                   value={selectedRange}
                   onChange={(event) => setSelectedRange(event.target.value)}
                 >
@@ -102,12 +98,10 @@ export function TransactionsExperience({
                     </option>
                   ))}
                 </select>
-              </label>
 
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Tipo</span>
                 <select
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                  className="h-10 w-36 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                  aria-label="Filtrar por tipo"
                   value={selectedType}
                   onChange={(event) =>
                     setSelectedType(event.target.value as TransactionType | "all")
@@ -117,7 +111,7 @@ export function TransactionsExperience({
                   <option value="income">Recebimentos</option>
                   <option value="expense">Despesas</option>
                 </select>
-              </label>
+              </div>
             </div>
           </section>
 
