@@ -1,4 +1,5 @@
 import type {
+  CategorySummary,
   ProjectionMonth,
   Transaction,
   TransactionLedgerEntry,
@@ -60,6 +61,56 @@ export function summarizeTransactions(transactions: Transaction[]) {
     },
     { income: 0, expenses: 0 },
   );
+}
+
+export function buildCategorySummary(
+  transactions: Transaction[],
+  type: Transaction["type"] = "expense",
+): CategorySummary[] {
+  const filteredTransactions = transactions.filter((transaction) => {
+    return transaction.type === type;
+  });
+  const total = filteredTransactions.reduce((sum, transaction) => {
+    return sum + Number(transaction.amount);
+  }, 0);
+  const categories = new Map<string, number>();
+
+  for (const transaction of filteredTransactions) {
+    const currentAmount = categories.get(transaction.category) ?? 0;
+    categories.set(transaction.category, currentAmount + Number(transaction.amount));
+  }
+
+  return Array.from(categories.entries())
+    .map(([category, amount]) => {
+      let percentage = 0;
+
+      if (total > 0) {
+        percentage = Math.round((amount / total) * 100);
+      }
+
+      return {
+        category,
+        amount,
+        percentage,
+      };
+    })
+    .sort((first, second) => second.amount - first.amount);
+}
+
+export function getCashflowRatio(income: number, expenses: number) {
+  const total = income + expenses;
+
+  if (total === 0) {
+    return {
+      incomePercentage: 0,
+      expensePercentage: 0,
+    };
+  }
+
+  return {
+    incomePercentage: Math.round((income / total) * 100),
+    expensePercentage: Math.round((expenses / total) * 100),
+  };
 }
 
 export function buildMonthlyProjections(

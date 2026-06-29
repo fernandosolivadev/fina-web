@@ -1,6 +1,20 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import {
+  Banknote,
+  Car,
+  Clapperboard,
+  GraduationCap,
+  HeartPulse,
+  Home,
+  MoreHorizontal,
+  Plus,
+  ReceiptText,
+  ShoppingBag,
+  Utensils,
+  WalletCards,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { deleteTransactionAction } from "@/app/actions";
 import { TransactionForm } from "@/components/transaction-form";
@@ -89,17 +103,22 @@ type TransactionCardProps = {
 
 function TransactionCard({ transaction }: TransactionCardProps) {
   return (
-    <article className="rounded-lg border border-slate-100 p-3">
+    <article className="rounded-lg border border-slate-100 bg-white p-3 shadow-sm">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">
-            {transaction.description}
-          </p>
-          <p className="text-sm text-slate-500">
-            {transaction.category} · {formatTransactionDate(transaction)}
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className={getCategoryIconClass(transaction)}>
+            <CategoryIcon category={transaction.category} type={transaction.type} />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-ink">
+              {transaction.description}
+            </p>
+            <p className="text-sm text-slate-500">
+              {transaction.category} · {formatTransactionDate(transaction)}
+            </p>
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <p className={getTransactionAmountClass(transaction)}>
             {getTransactionAmountPrefix(transaction)}
             {formatCurrency(Number(transaction.amount))}
@@ -107,7 +126,7 @@ function TransactionCard({ transaction }: TransactionCardProps) {
           <form action={deleteTransactionAction}>
             <input name="transactionId" type="hidden" value={transaction.id} />
             <button
-              className="rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+              className="rounded-md px-2 py-1 text-xs font-semibold text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               type="submit"
             >
               Remover
@@ -179,4 +198,61 @@ function getRunningBalanceClass(balance: number) {
   }
 
   return "text-rose-600";
+}
+
+function getCategoryIconClass(transaction: TransactionLedgerEntry) {
+  if (transaction.type === "income") {
+    return "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700";
+  }
+
+  return "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700";
+}
+
+type CategoryIconProps = {
+  category: string;
+  type: TransactionLedgerEntry["type"];
+};
+
+function CategoryIcon({ category, type }: CategoryIconProps) {
+  if (type === "income") {
+    return <Banknote size={20} />;
+  }
+
+  if (category === "Housing") {
+    return <Home size={20} />;
+  }
+
+  if (category === "Food") {
+    return <Utensils size={20} />;
+  }
+
+  if (category === "Transport") {
+    return <Car size={20} />;
+  }
+
+  if (category === "Health") {
+    return <HeartPulse size={20} />;
+  }
+
+  if (category === "Education") {
+    return <GraduationCap size={20} />;
+  }
+
+  if (category === "Leisure") {
+    return <Clapperboard size={20} />;
+  }
+
+  if (category === "Debt") {
+    return <WalletCards size={20} />;
+  }
+
+  if (category === "Other expense") {
+    return <ShoppingBag size={20} />;
+  }
+
+  if (category === "Other income") {
+    return <MoreHorizontal size={20} />;
+  }
+
+  return <ReceiptText size={20} />;
 }

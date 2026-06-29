@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildCategorySummary,
   buildTransactionLedger,
   buildMonthlyProjections,
+  getCashflowRatio,
   getCurrentMonthTransactions,
   summarizeTransactions,
 } from "@/lib/finance";
@@ -156,5 +158,34 @@ describe("finance calculations", () => {
         runningBalance: 1000,
       },
     ]);
+  });
+
+  it("builds expense category summary ordered by amount", () => {
+    const transactions = [
+      makeTransaction({ type: "expense", amount: 300, category: "Food" }),
+      makeTransaction({ type: "expense", amount: 700, category: "Housing" }),
+      makeTransaction({ type: "expense", amount: 200, category: "Food" }),
+      makeTransaction({ type: "income", amount: 1000, category: "Salary" }),
+    ];
+
+    expect(buildCategorySummary(transactions)).toEqual([
+      {
+        category: "Housing",
+        amount: 700,
+        percentage: 58,
+      },
+      {
+        category: "Food",
+        amount: 500,
+        percentage: 42,
+      },
+    ]);
+  });
+
+  it("returns empty cashflow ratios when there is no activity", () => {
+    expect(getCashflowRatio(0, 0)).toEqual({
+      incomePercentage: 0,
+      expensePercentage: 0,
+    });
   });
 });

@@ -1,13 +1,24 @@
 import { redirect } from "next/navigation";
-import { CalendarDays, LogOut, Plus } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarDays,
+  Landmark,
+  LogOut,
+  Plus,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { signOutAction } from "@/app/actions";
 import { TransactionList } from "@/components/transaction-list";
 import { TransactionForm } from "@/components/transaction-form";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
+  buildCategorySummary,
   buildTransactionLedger,
   buildMonthlyProjections,
   formatCurrency,
+  getCashflowRatio,
   getCurrentMonthTransactions,
   summarizeTransactions,
 } from "@/lib/finance";
@@ -83,11 +94,17 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const currentBalance = currentSummary.income - currentSummary.expenses;
   const projections = buildMonthlyProjections(transactions);
   const transactionLedger = buildTransactionLedger(transactions);
+  const totalBalance = transactionLedger[0]?.runningBalance ?? 0;
+  const categorySummary = buildCategorySummary(currentMonthTransactions);
+  const cashflowRatio = getCashflowRatio(
+    currentSummary.income,
+    currentSummary.expenses,
+  );
   const params = await searchParams;
   const statusMessage = getStatusMessage(params);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-24 pt-5 sm:px-6 lg:px-8">
+    <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:px-8">
       <header className="sticky top-0 z-20 -mx-4 border-b border-white/70 bg-paper/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -117,25 +134,72 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
         )}
 
-        <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg bg-white p-4 shadow-soft">
-            <p className="text-sm text-slate-500">Recebimentos do mês</p>
-            <p className="mt-2 text-2xl font-bold text-teal-700">
-              {formatCurrency(currentSummary.income)}
-            </p>
+        <section className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+          <div className="overflow-hidden rounded-lg bg-ink text-white shadow-soft">
+            <div className="bg-[radial-gradient(circle_at_top_right,rgba(45,212,191,0.28),transparent_22rem)] p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-slate-300">
+                    Saldo atual
+                  </p>
+                  <p className="mt-2 text-4xl font-bold tracking-normal sm:text-5xl">
+                    {formatCurrency(totalBalance)}
+                  </p>
+                </div>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/10 text-mint">
+                  <Wallet size={24} />
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <MetricPill
+                  icon={<ArrowUpRight size={17} />}
+                  label="Entradas"
+                  value={formatCurrency(currentSummary.income)}
+                  tone="income"
+                />
+                <MetricPill
+                  icon={<ArrowDownRight size={17} />}
+                  label="Saídas"
+                  value={formatCurrency(currentSummary.expenses)}
+                  tone="expense"
+                />
+                <MetricPill
+                  icon={<TrendingUp size={17} />}
+                  label="Resultado"
+                  value={formatCurrency(currentBalance)}
+                  tone="balance"
+                />
+              </div>
+            </div>
           </div>
-          <div className="rounded-lg bg-white p-4 shadow-soft">
-            <p className="text-sm text-slate-500">Despesas do mês</p>
-            <p className="mt-2 text-2xl font-bold text-rose-600">
-              {formatCurrency(currentSummary.expenses)}
-            </p>
-          </div>
-          <div className="rounded-lg bg-ink p-4 text-white shadow-soft">
-            <p className="text-sm text-slate-300">Saldo previsto</p>
-            <p className="mt-2 text-2xl font-bold">
-              {formatCurrency(currentBalance)}
-            </p>
-          </div>
+
+          <section className="rounded-lg bg-white p-5 shadow-soft">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm text-slate-500">Fluxo do mês</p>
+                <h2 className="text-lg font-bold text-ink">Entrada vs saída</h2>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                <Landmark size={20} />
+              </div>
+            </div>
+
+            <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-teal-500"
+                style={{ width: `${cashflowRatio.incomePercentage}%` }}
+              />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm">
+              <span className="font-medium text-teal-700">
+                {cashflowRatio.incomePercentage}% entradas
+              </span>
+              <span className="font-medium text-rose-600">
+                {cashflowRatio.expensePercentage}% saídas
+              </span>
+            </div>
+          </section>
         </section>
 
         <section className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -187,7 +251,49 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                         {formatCurrency(projection.projectedBalance)}
                       </strong>
                     </p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+                      <div
+                        className={getProjectionBarClass(projection.balance)}
+                        style={{ width: `${getProjectionBarWidth(projection)}%` }}
+                      />
+                    </div>
                   </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-lg bg-white p-4 shadow-soft">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm text-slate-500">Despesas do mês</p>
+                  <h2 className="text-lg font-bold text-ink">Categorias</h2>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {categorySummary.length === 0 && (
+                  <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">
+                    Nenhuma despesa registrada neste mês.
+                  </p>
+                )}
+
+                {categorySummary.slice(0, 5).map((category) => (
+                  <div key={category.category}>
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="font-semibold text-ink">
+                        {category.category}
+                      </span>
+                      <span className="text-slate-500">
+                        {formatCurrency(category.amount)}
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-coral"
+                        style={{ width: `${category.percentage}%` }}
+                      />
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
@@ -203,4 +309,56 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       </div>
     </main>
   );
+}
+
+type MetricPillProps = {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  tone: "income" | "expense" | "balance";
+};
+
+function MetricPill({ icon, label, value, tone }: MetricPillProps) {
+  return (
+    <div className="rounded-lg bg-white/10 p-3">
+      <div className="flex items-center gap-2">
+        <span className={getMetricIconClass(tone)}>{icon}</span>
+        <p className="text-xs font-medium text-slate-300">{label}</p>
+      </div>
+      <p className="mt-2 text-lg font-bold">{value}</p>
+    </div>
+  );
+}
+
+function getMetricIconClass(tone: MetricPillProps["tone"]) {
+  if (tone === "income") {
+    return "text-mint";
+  }
+
+  if (tone === "expense") {
+    return "text-coral";
+  }
+
+  return "text-amber";
+}
+
+function getProjectionBarClass(balance: number) {
+  if (balance >= 0) {
+    return "h-full rounded-full bg-teal-500";
+  }
+
+  return "h-full rounded-full bg-rose-500";
+}
+
+function getProjectionBarWidth(projection: {
+  income: number;
+  expenses: number;
+}) {
+  const total = projection.income + projection.expenses;
+
+  if (total === 0) {
+    return 8;
+  }
+
+  return Math.max(8, Math.round((projection.income / total) * 100));
 }
