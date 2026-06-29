@@ -42,3 +42,10 @@ export type CategorySummary = {
   amount: number;
   percentage: number;
 };
+
+export type TransactionTypeSummary = {
+  type: TransactionType;
+  label: string;
+  amount: number;
+  percentage: number;
+};

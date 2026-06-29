@@ -23,10 +23,19 @@ import type { TransactionLedgerEntry } from "@/lib/types";
 
 type TransactionListProps = {
   transactions: TransactionLedgerEntry[];
+  emptyMessage?: string;
+  limit?: number;
+  showInlineAdd?: boolean;
 };
 
-export function TransactionList({ transactions }: TransactionListProps) {
+export function TransactionList({
+  transactions,
+  emptyMessage = "Nenhuma transação registrada ainda.",
+  limit = 12,
+  showInlineAdd = true,
+}: TransactionListProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const visibleTransactions = transactions.slice(0, limit);
 
   function closeModal() {
     setSelectedDate(null);
@@ -35,7 +44,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
   if (transactions.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">
-        Nenhuma transação registrada ainda.
+        {emptyMessage}
       </p>
     );
   }
@@ -43,11 +52,11 @@ export function TransactionList({ transactions }: TransactionListProps) {
   return (
     <>
       <div className="space-y-2">
-        {transactions.slice(0, 12).map((transaction, index) => (
+        {visibleTransactions.map((transaction, index) => (
           <div key={transaction.id}>
             <TransactionCard transaction={transaction} />
 
-            {index < transactions.slice(0, 12).length - 1 && (
+            {showInlineAdd && index < visibleTransactions.length - 1 && (
               <AddTransactionDivider
                 date={transaction.transaction_date}
                 onClick={setSelectedDate}

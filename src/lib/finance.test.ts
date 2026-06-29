@@ -3,6 +3,8 @@ import {
   buildCategorySummary,
   buildTransactionLedger,
   buildMonthlyProjections,
+  buildTransactionTypeSummary,
+  filterUpcomingTransactions,
   getCashflowRatio,
   getCurrentMonthTransactions,
   summarizeTransactions,
@@ -187,5 +189,58 @@ describe("finance calculations", () => {
       incomePercentage: 0,
       expensePercentage: 0,
     });
+  });
+
+  it("builds transaction type percentage summary", () => {
+    const transactions = [
+      makeTransaction({ type: "income", amount: 3000 }),
+      makeTransaction({ type: "expense", amount: 1000 }),
+    ];
+
+    expect(buildTransactionTypeSummary(transactions)).toEqual([
+      {
+        type: "income",
+        label: "Recebimentos",
+        amount: 3000,
+        percentage: 75,
+      },
+      {
+        type: "expense",
+        label: "Despesas",
+        amount: 1000,
+        percentage: 25,
+      },
+    ]);
+  });
+
+  it("filters upcoming transactions by day window", () => {
+    const transactions = buildTransactionLedger([
+      makeTransaction({
+        id: "inside",
+        type: "expense",
+        amount: 100,
+        transaction_date: "2026-06-30",
+      }),
+      makeTransaction({
+        id: "outside",
+        type: "expense",
+        amount: 100,
+        transaction_date: "2026-07-20",
+      }),
+      makeTransaction({
+        id: "past",
+        type: "income",
+        amount: 100,
+        transaction_date: "2026-06-01",
+      }),
+    ]);
+
+    expect(
+      filterUpcomingTransactions(
+        transactions,
+        7,
+        new Date("2026-06-28T12:00:00Z"),
+      ).map((transaction) => transaction.id),
+    ).toEqual(["inside"]);
   });
 });

@@ -3,6 +3,8 @@ import type {
   ProjectionMonth,
   Transaction,
   TransactionLedgerEntry,
+  TransactionType,
+  TransactionTypeSummary,
 } from "@/lib/types";
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -113,6 +115,44 @@ export function getCashflowRatio(income: number, expenses: number) {
   };
 }
 
+export function buildTransactionTypeSummary(
+  transactions: Transaction[],
+): TransactionTypeSummary[] {
+  const totals: Record<TransactionType, number> = {
+    income: 0,
+    expense: 0,
+  };
+
+  for (const transaction of transactions) {
+    totals[transaction.type] += Number(transaction.amount);
+  }
+
+  const total = totals.income + totals.expense;
+
+  return [
+    buildTypeSummary("income", "Recebimentos", totals.income, total),
+    buildTypeSummary("expense", "Despesas", totals.expense, total),
+  ];
+}
+
+export function filterUpcomingTransactions(
+  transactions: TransactionLedgerEntry[],
+  days: number,
+  from = new Date(),
+) {
+  const startDate = toDateOnly(from);
+  const endDate = new Date(startDate);
+  endDate.setDate(startDate.getDate() + days);
+
+  return transactions
+    .filter((transaction) => {
+      const transactionDate = parseDateOnly(transaction.transaction_date);
+
+      return transactionDate >= startDate && transactionDate <= endDate;
+    })
+    .sort(compareTransactions);
+}
+
 export function buildMonthlyProjections(
   transactions: Transaction[],
   monthCount = 6,
@@ -200,4 +240,34 @@ function compareTransactions(first: Transaction, second: Transaction) {
   }
 
   return first.id.localeCompare(second.id);
+}
+
+function buildTypeSummary(
+  type: TransactionType,
+  label: string,
+  amount: number,
+  total: number,
+): TransactionTypeSummary {
+  let percentage = 0;
+
+  if (total > 0) {
+    percentage = Math.round((amount / total) * 100);
+  }
+
+  return {
+    type,
+    label,
+    amount,
+    percentage,
+  };
+}
+
+function toDateOnly(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function parseDateOnly(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+
+  return new Date(year, month - 1, day);
 }
