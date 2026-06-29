@@ -57,9 +57,7 @@ export function DashboardExperience({
   });
   const incomePercentage = incomeSummary?.percentage ?? 0;
   const expensePercentage = expenseSummary?.percentage ?? 0;
-  const chartTotal = transactionTypeSummary.reduce((total, summary) => {
-    return total + summary.amount;
-  }, 0);
+  const chartBalance = currentIncome - currentExpenses;
 
   function openModal() {
     setOpen(true);
@@ -71,14 +69,11 @@ export function DashboardExperience({
 
   return (
     <>
-      <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-10 pt-5 sm:px-6 lg:px-8">
-        <header className="sticky top-0 z-20 -mx-4 border-b border-white/70 bg-paper/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-10 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 -mx-4 border-b border-white/80 bg-paper/95 px-4 py-3 shadow-sm backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-                Dashboard
-              </p>
-              <h1 className="text-2xl font-bold text-ink">Minhas finanças</h1>
+              <h1 className="text-2xl font-bold text-ink">Fina</h1>
             </div>
 
             <div className="flex items-center gap-2">
@@ -105,7 +100,7 @@ export function DashboardExperience({
           </div>
         </header>
 
-        <div className="mt-5 space-y-5">
+        <div className="mt-4 space-y-5">
           {statusMessage && (
             <div className="rounded-lg border border-teal-100 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-800">
               {statusMessage}
@@ -128,7 +123,7 @@ export function DashboardExperience({
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
                 <MetricPill
                   icon={<ArrowUpRight size={17} />}
                   label="Entradas"
@@ -175,16 +170,16 @@ export function DashboardExperience({
                   <div className="grid h-32 w-32 place-items-center rounded-full bg-white text-center shadow-inner">
                     <div>
                       <p className="text-xs font-semibold uppercase text-slate-400">
-                        Total
+                        Saldo
                       </p>
                       <p className="text-xl font-bold text-ink">
-                        {formatCurrency(chartTotal)}
+                        {formatCurrency(chartBalance)}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-full space-y-3">
+                <div className="grid w-full grid-cols-2 gap-3">
                   {transactionTypeSummary.map((summary) => (
                     <TypeLegendItem key={summary.type} summary={summary} />
                   ))}
@@ -274,12 +269,16 @@ type MetricPillProps = {
 
 function MetricPill({ icon, label, value, tone }: MetricPillProps) {
   return (
-    <div className="rounded-lg bg-white/10 p-3 transition duration-200 hover:bg-white/15">
-      <div className="flex items-center gap-2">
+    <div className="min-w-0 rounded-lg bg-white/10 p-2 transition duration-200 hover:bg-white/15 sm:p-3">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         <span className={getMetricIconClass(tone)}>{icon}</span>
-        <p className="text-xs font-medium text-slate-300">{label}</p>
+        <p className="truncate text-[11px] font-medium text-slate-300 sm:text-xs">
+          {label}
+        </p>
       </div>
-      <p className="mt-2 text-lg font-bold">{value}</p>
+      <p className="mt-2 truncate text-sm font-bold leading-tight sm:text-lg">
+        {value}
+      </p>
     </div>
   );
 }
