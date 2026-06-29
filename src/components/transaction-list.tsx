@@ -64,7 +64,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
           aria-modal="true"
           aria-labelledby="transaction-modal-title"
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-soft sm:max-w-lg sm:rounded-lg">
+          <div className="animate-slide-up max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-soft sm:max-w-lg sm:rounded-lg">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
@@ -79,7 +79,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
               </div>
 
               <button
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-50 active:scale-95"
                 type="button"
                 aria-label="Fechar"
                 title="Fechar"
@@ -103,7 +103,7 @@ type TransactionCardProps = {
 
 function TransactionCard({ transaction }: TransactionCardProps) {
   return (
-    <article className="rounded-lg border border-slate-100 bg-white p-3 shadow-sm">
+    <article className="rounded-lg border border-slate-100 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-soft">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className={getCategoryIconClass(transaction)}>
@@ -157,7 +157,7 @@ function AddTransactionDivider({ date, onClick }: AddTransactionDividerProps) {
     <div className="flex items-center py-2">
       <div className="h-px flex-1 bg-slate-200" />
       <button
-        className="mx-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-teal-700 shadow-sm transition hover:border-teal-300 hover:bg-teal-50"
+        className="mx-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-teal-700 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-teal-50 active:scale-95"
         type="button"
         aria-label="Adicionar transação nesta data"
         title="Adicionar transação nesta data"

@@ -10,6 +10,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { TransactionList } from "@/components/transaction-list";
 import { TransactionForm } from "@/components/transaction-form";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -104,7 +105,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const statusMessage = getStatusMessage(params);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:px-8">
+    <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-24">
       <header className="sticky top-0 z-20 -mx-4 border-b border-white/70 bg-paper/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -116,7 +117,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
           <form action={signOutAction}>
             <button
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 active:scale-95"
               type="submit"
               aria-label="Sair"
               title="Sair"
@@ -134,8 +135,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
         )}
 
-        <section className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
-          <div className="overflow-hidden rounded-lg bg-ink text-white shadow-soft">
+        <section
+          className="animate-fade-in grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]"
+          id="overview"
+        >
+          <div className="overflow-hidden rounded-lg bg-ink text-white shadow-soft transition duration-300 hover:-translate-y-1">
             <div className="bg-[radial-gradient(circle_at_top_right,rgba(45,212,191,0.28),transparent_22rem)] p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -174,7 +178,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             </div>
           </div>
 
-          <section className="rounded-lg bg-white p-5 shadow-soft">
+          <section className="rounded-lg bg-white p-5 shadow-soft transition duration-300 hover:-translate-y-1">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-slate-500">Fluxo do mês</p>
@@ -203,7 +207,10 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         </section>
 
         <section className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="rounded-lg bg-white p-4 shadow-soft">
+          <div
+            className="animate-fade-in rounded-lg bg-white p-4 shadow-soft lg:sticky lg:top-24 lg:self-start"
+            id="create"
+          >
             <div className="mb-4 flex items-center gap-2">
               <Plus size={18} className="text-teal-700" />
               <h2 className="text-lg font-bold text-ink">Nova transação</h2>
@@ -212,7 +219,10 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
 
           <div className="space-y-5">
-            <section className="rounded-lg bg-white p-4 shadow-soft">
+            <section
+              className="animate-fade-in rounded-lg bg-white p-4 shadow-soft"
+              id="insights"
+            >
               <div className="mb-4 flex items-center gap-2">
                 <CalendarDays size={18} className="text-amber-600" />
                 <h2 className="text-lg font-bold text-ink">Projeção mensal</h2>
@@ -262,7 +272,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               </div>
             </section>
 
-            <section className="rounded-lg bg-white p-4 shadow-soft">
+            <section className="animate-fade-in rounded-lg bg-white p-4 shadow-soft">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm text-slate-500">Despesas do mês</p>
@@ -298,7 +308,10 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               </div>
             </section>
 
-            <section className="rounded-lg bg-white p-4 shadow-soft">
+            <section
+              className="animate-fade-in rounded-lg bg-white p-4 shadow-soft"
+              id="transactions"
+            >
               <h2 className="text-lg font-bold text-ink">Últimas transações</h2>
               <div className="mt-4">
                 <TransactionList transactions={transactionLedger} />
@@ -307,6 +320,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
         </section>
       </div>
+      <MobileNavigation />
     </main>
   );
 }
@@ -320,7 +334,7 @@ type MetricPillProps = {
 
 function MetricPill({ icon, label, value, tone }: MetricPillProps) {
   return (
-    <div className="rounded-lg bg-white/10 p-3">
+    <div className="rounded-lg bg-white/10 p-3 transition duration-200 hover:bg-white/15">
       <div className="flex items-center gap-2">
         <span className={getMetricIconClass(tone)}>{icon}</span>
         <p className="text-xs font-medium text-slate-300">{label}</p>
